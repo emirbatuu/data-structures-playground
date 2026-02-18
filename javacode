@@ -1,0 +1,276 @@
+// ─── NODE ────────────────────────────────────────────────────────────────────
+class Node<T> {
+    T data;
+    Node<T> next;
+    Node(T data) { this.data = data; }
+}
+
+// ─── INTERFACE ───────────────────────────────────────────────────────────────
+interface DataStructure<T> {
+    void add(T data);
+    boolean remove(T data);
+    boolean contains(T data);
+    int size();
+    boolean isEmpty();
+    void print();
+}
+
+// ─── LINKED LIST ─────────────────────────────────────────────────────────────
+class MyLinkedList<T> implements DataStructure<T> {
+    private Node<T> head;
+    private int size;
+
+    public void add(T data) {
+        Node<T> newNode = new Node<>(data);
+        if (head == null) { head = newNode; }
+        else { Node<T> c = head; while (c.next != null) c = c.next; c.next = newNode; }
+        size++;
+    }
+
+    public void addFirst(T data) {
+        Node<T> newNode = new Node<>(data);
+        newNode.next = head; head = newNode; size++;
+    }
+
+    public boolean remove(T data) {
+        if (head == null) return false;
+        if (head.data.equals(data)) { head = head.next; size--; return true; }
+        Node<T> c = head;
+        while (c.next != null) {
+            if (c.next.data.equals(data)) { c.next = c.next.next; size--; return true; }
+            c = c.next;
+        }
+        return false;
+    }
+
+    public boolean contains(T data) {
+        Node<T> c = head;
+        while (c != null) { if (c.data.equals(data)) return true; c = c.next; }
+        return false;
+    }
+
+    public void reverse() {
+        Node<T> prev = null, cur = head, next;
+        while (cur != null) { next = cur.next; cur.next = prev; prev = cur; cur = next; }
+        head = prev;
+    }
+
+    public int size() { return size; }
+    public boolean isEmpty() { return size == 0; }
+
+    public void print() {
+        if (isEmpty()) { System.out.println("  [EMPTY LIST]"); return; }
+        StringBuilder sb = new StringBuilder("  [HEAD] -> ");
+        Node<T> c = head;
+        while (c != null) { sb.append("[").append(c.data).append("]"); if (c.next != null) sb.append(" -> "); c = c.next; }
+        System.out.println(sb + " -> null");
+        System.out.println("  Size: " + size);
+    }
+}
+
+// ─── STACK ───────────────────────────────────────────────────────────────────
+class MyStack<T> implements DataStructure<T> {
+    private Node<T> top;
+    private int size;
+
+    public void push(T data) { Node<T> n = new Node<>(data); n.next = top; top = n; size++; }
+    public void add(T data) { push(data); }
+
+    public T pop() {
+        if (isEmpty()) { System.out.println("  [!] Stack is empty."); return null; }
+        T data = top.data; top = top.next; size--; return data;
+    }
+
+    public T peek() {
+        if (isEmpty()) { System.out.println("  [!] Stack is empty."); return null; }
+        return top.data;
+    }
+
+    public boolean remove(T data) {
+        if (top == null) return false;
+        if (top.data.equals(data)) { top = top.next; size--; return true; }
+        Node<T> c = top;
+        while (c.next != null) { if (c.next.data.equals(data)) { c.next = c.next.next; size--; return true; } c = c.next; }
+        return false;
+    }
+
+    public boolean contains(T data) { Node<T> c = top; while (c != null) { if (c.data.equals(data)) return true; c = c.next; } return false; }
+    public int size() { return size; }
+    public boolean isEmpty() { return size == 0; }
+
+    public void print() {
+        if (isEmpty()) { System.out.println("  [EMPTY STACK]"); return; }
+        System.out.println("  ┌─────────┐");
+        Node<T> c = top;
+        while (c != null) {
+            System.out.printf("  │  %-5s  │%s%n", c.data, c == top ? " <- TOP" : "");
+            System.out.println("  ├─────────┤");
+            c = c.next;
+        }
+        System.out.println("  └─────────┘  Size: " + size);
+    }
+}
+
+// ─── QUEUE ───────────────────────────────────────────────────────────────────
+class MyQueue<T> implements DataStructure<T> {
+    private Node<T> front, rear;
+    private int size;
+
+    public void enqueue(T data) {
+        Node<T> n = new Node<>(data);
+        if (isEmpty()) { front = n; rear = n; }
+        else { rear.next = n; rear = n; }
+        size++;
+    }
+    public void add(T data) { enqueue(data); }
+
+    public T dequeue() {
+        if (isEmpty()) { System.out.println("  [!] Queue is empty."); return null; }
+        T data = front.data; front = front.next; if (front == null) rear = null; size--; return data;
+    }
+
+    public T peek() { if (isEmpty()) { System.out.println("  [!] Queue is empty."); return null; } return front.data; }
+
+    public boolean remove(T data) {
+        if (front == null) return false;
+        if (front.data.equals(data)) { front = front.next; if (front == null) rear = null; size--; return true; }
+        Node<T> c = front;
+        while (c.next != null) { if (c.next.data.equals(data)) { if (c.next == rear) rear = c; c.next = c.next.next; size--; return true; } c = c.next; }
+        return false;
+    }
+
+    public boolean contains(T data) { Node<T> c = front; while (c != null) { if (c.data.equals(data)) return true; c = c.next; } return false; }
+    public int size() { return size; }
+    public boolean isEmpty() { return size == 0; }
+
+    public void print() {
+        if (isEmpty()) { System.out.println("  [EMPTY QUEUE]"); return; }
+        StringBuilder sb = new StringBuilder("  FRONT -> ");
+        Node<T> c = front;
+        while (c != null) { sb.append("[").append(c.data).append("]"); if (c.next != null) sb.append(" -> "); c = c.next; }
+        System.out.println(sb + " <- REAR  (Size: " + size + ")");
+    }
+}
+
+// ─── BINARY SEARCH TREE ──────────────────────────────────────────────────────
+class BinarySearchTree<T extends Comparable<T>> {
+    private static class TreeNode<T> {
+        T data; TreeNode<T> left, right;
+        TreeNode(T data) { this.data = data; }
+    }
+
+    private TreeNode<T> root;
+    private int size;
+
+    public void insert(T data) { root = insertRec(root, data); }
+    private TreeNode<T> insertRec(TreeNode<T> n, T data) {
+        if (n == null) { size++; return new TreeNode<>(data); }
+        int c = data.compareTo(n.data);
+        if (c < 0) n.left = insertRec(n.left, data);
+        else if (c > 0) n.right = insertRec(n.right, data);
+        return n;
+    }
+
+    public boolean search(T data) { return searchRec(root, data); }
+    private boolean searchRec(TreeNode<T> n, T data) {
+        if (n == null) return false;
+        int c = data.compareTo(n.data);
+        return c == 0 || (c < 0 ? searchRec(n.left, data) : searchRec(n.right, data));
+    }
+
+    public boolean delete(T data) { int old = size; root = deleteRec(root, data); return size < old; }
+    private TreeNode<T> deleteRec(TreeNode<T> n, T data) {
+        if (n == null) return null;
+        int c = data.compareTo(n.data);
+        if (c < 0) n.left = deleteRec(n.left, data);
+        else if (c > 0) n.right = deleteRec(n.right, data);
+        else {
+            size--;
+            if (n.left == null) return n.right;
+            if (n.right == null) return n.left;
+            TreeNode<T> s = n.right; while (s.left != null) s = s.left;
+            n.data = s.data; size++; n.right = deleteRec(n.right, s.data);
+        }
+        return n;
+    }
+
+    public int size() { return size; }
+    public boolean isEmpty() { return size == 0; }
+
+    public void inorder()   { System.out.print("  Inorder   (sorted): ");     inRec(root);   System.out.println(); }
+    public void preorder()  { System.out.print("  Preorder  (root first): "); preRec(root);  System.out.println(); }
+    public void postorder() { System.out.print("  Postorder (root last): ");  postRec(root); System.out.println(); }
+
+    private void inRec(TreeNode<T> n)   { if (n == null) return; inRec(n.left); System.out.print(n.data + " "); inRec(n.right); }
+    private void preRec(TreeNode<T> n)  { if (n == null) return; System.out.print(n.data + " "); preRec(n.left); preRec(n.right); }
+    private void postRec(TreeNode<T> n) { if (n == null) return; postRec(n.left); postRec(n.right); System.out.print(n.data + " "); }
+
+    public void print() {
+        if (isEmpty()) { System.out.println("  [EMPTY TREE]"); return; }
+        System.out.println(); printTree(root, "", false); System.out.println("  Size: " + size);
+    }
+    private void printTree(TreeNode<T> n, String prefix, boolean isLeft) {
+        if (n == null) return;
+        printTree(n.right, prefix + (isLeft ? "│   " : "    "), false);
+        System.out.println(prefix + (isLeft ? "└── " : "┌── ") + n.data);
+        printTree(n.left,  prefix + (isLeft ? "    " : "│   "), true);
+    }
+}
+
+// ─── MAIN ────────────────────────────────────────────────────────────────────
+public class PlaygroundRunner {
+
+    static final String CYAN = "\u001B[36m", YELLOW = "\u001B[33m", GREEN = "\u001B[32m", RESET = "\u001B[0m";
+
+    public static void main(String[] args) {
+        System.out.println("\n" + CYAN +
+                "╔══════════════════════════════════════════╗\n" +
+                "║   Data Structures Playground  🎮          ║\n" +
+                "╚══════════════════════════════════════════╝" + RESET);
+
+        // 1. LINKED LIST
+        printHeader("1. SINGLY LINKED LIST");
+        MyLinkedList<Integer> list = new MyLinkedList<>();
+        step("Adding 10, 20, 30, 40..."); list.add(10); list.add(20); list.add(30); list.add(40); list.print();
+        step("Adding 5 to front..."); list.addFirst(5); list.print();
+        step("Removing 20..."); System.out.println("  Removed: " + list.remove(20)); list.print();
+        step("Contains 30? " + list.contains(30) + " | Contains 99? " + list.contains(99));
+        step("Reversing..."); list.reverse(); list.print();
+
+        // 2. STACK
+        printHeader("2. STACK (LIFO)");
+        MyStack<String> stack = new MyStack<>();
+        step("Pushing A, B, C..."); stack.push("A"); stack.push("B"); stack.push("C"); stack.print();
+        step("Peek → " + stack.peek());
+        step("Popping..."); System.out.println("  Popped: " + stack.pop()); stack.print();
+        step("Popping remaining..."); System.out.println("  Popped: " + stack.pop()); System.out.println("  Popped: " + stack.pop());
+        System.out.println("  Trying to pop from empty:"); stack.pop();
+
+        // 3. QUEUE
+        printHeader("3. QUEUE (FIFO)");
+        MyQueue<String> queue = new MyQueue<>();
+        step("Enqueuing First, Second, Third..."); queue.enqueue("First"); queue.enqueue("Second"); queue.enqueue("Third"); queue.print();
+        step("Peek → " + queue.peek());
+        step("Dequeuing one..."); System.out.println("  Dequeued: " + queue.dequeue()); queue.print();
+        step("Enqueuing Fourth..."); queue.enqueue("Fourth"); queue.print();
+        step("Draining..."); while (!queue.isEmpty()) System.out.println("  Dequeued: " + queue.dequeue()); queue.print();
+
+        // 4. BST
+        printHeader("4. BINARY SEARCH TREE");
+        BinarySearchTree<Integer> bst = new BinarySearchTree<>();
+        step("Inserting 5, 3, 7, 1, 4, 6, 8..."); for (int v : new int[]{5,3,7,1,4,6,8}) bst.insert(v); bst.print();
+        step("Traversals:"); bst.inorder(); bst.preorder(); bst.postorder();
+        step("Search 4 → " + bst.search(4) + " | Search 9 → " + bst.search(9));
+        step("Deleting root (5)..."); bst.delete(5); bst.print();
+        step("Inserting duplicate (3) — size should not change...");
+        int before = bst.size(); bst.insert(3);
+        System.out.println("  Before: " + before + " | After: " + bst.size() + " ✔");
+
+        System.out.println("\n" + GREEN + "✔ All demos complete!" + RESET);
+    }
+
+    static void printHeader(String t) { System.out.println("\n" + YELLOW + "┌─────────────────────────────────────────┐\n│  " + t + "\n└─────────────────────────────────────────┘" + RESET); }
+    static void step(String msg) { System.out.println("\n" + GREEN + "▶ " + RESET + msg); }
+}
+
+
