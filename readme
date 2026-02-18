@@ -1,0 +1,13 @@
+# 🎮 Data Structures Playground
+
+From-scratch Java implementations of core data structures 
+with ASCII terminal visualizations.
+
+## Structures
+- Singly Linked List
+- Stack (LIFO)
+- Queue (FIFO)  
+- Binary Search Tree (insert, delete, search, 3 traversals)
+
+## Run
+Open PlaygroundRunner.java in IntelliJ and run main().
